@@ -30,7 +30,7 @@ function renderJobs(){
 function openModal(html){$('.modal').classList.remove('modal-profile');$('#modalContent').innerHTML=html;$('#modalBackdrop').classList.remove('hidden');document.body.style.overflow='hidden';}
 function closeModal(){$('#modalBackdrop').classList.add('hidden');document.body.style.overflow='';}
 function showJobDetail(id){const job=jobs.find(item=>item.id===Number(id));if(!job)return;openModal(`<div class="kicker">${job.type}, ${job.field}</div><h2 id="modalTitle">${job.role}</h2><p><b>${job.company}</b> · ${job.place} · ${job.mode}</p><p>${job.desc}</p><h3>Kualifikasi</h3><ul>${job.req.map(item=>`<li>${item}</li>`).join('')}</ul><p><b>Kompensasi:</b> ${job.pay}<br><b>Batas pendaftaran:</b> ${job.deadline}</p><button class="button button-dark submit-button" data-apply="${job.id}">Ajukan lamaran</button>`);}
-function showApplicationForm(id){const job=jobs.find(item=>item.id===Number(id));if(!job)return;openModal(`<div class="kicker">APPLICATION FORM</div><h2 id="modalTitle">Ajukan lamaran</h2><p>Posisi: <b>${job.role}</b> — ${job.company}. Ini formulir simulasi untuk prototype.</p><form id="applicationForm" data-job="${job.id}"><label class="field"><span>Nama lengkap</span><input name="name" required maxlength="70"></label><label class="field"><span>Email aktif</span><input name="email" type="email" required></label><label class="field"><span>Asal kampus</span><input name="campus" required></label><label class="field"><span>Catatan untuk perekrut</span><textarea name="note" maxlength="500"></textarea></label><button class="button button-dark submit-button">Kirim lamaran simulasi</button></form><p>Data hanya tersimpan di browser ini, belum dikirim ke perusahaan.</p>`);}
+function showApplicationForm(id){const job=jobs.find(item=>item.id===Number(id));if(!job)return;openModal(`<div class="kicker">APPLICATION FORM</div><h2 id="modalTitle">Ajukan lamaran</h2><p>Posisi: <b>${job.role}</b> — ${job.company}. Ini formulir simulasi untuk prototype.</p><form id="applicationForm" data-job="${job.id}"><label class="field"><span>Nama lengkap</span><input name="name" required maxlength="70"></label><label class="field"><span>Email aktif</span><input name="email" type="email" required></label><label class="field"><span>Asal kampus</span><input name="campus" required></label><label class="field"><span>Catatan untuk perekrut</span><textarea name="note" maxlength="500"></textarea></label><div class="upload"><b>Foto CV</b><label class="drop"><input type="file" id="cvFile" accept="image/*,application/pdf" required><span class="drop-icon" aria-hidden="true">↑</span><span class="drop-text" data-empty="Pilih foto atau PDF CV (maks. 5 MB)">Pilih foto atau PDF CV (maks. 5 MB)</span></label><img class="drop-preview hidden" alt="Pratinjau Foto CV"></div><div class="upload"><b>Portofolio</b><label class="drop"><input type="file" id="portfolioFile" accept="image/*,application/pdf"><span class="drop-icon" aria-hidden="true">↑</span><span class="drop-text" data-empty="Pilih foto atau PDF karya (opsional, maks. 5 MB)">Pilih foto atau PDF karya (opsional, maks. 5 MB)</span></label><img class="drop-preview hidden" alt="Pratinjau Portofolio"></div><button class="button button-dark submit-button">Kirim lamaran simulasi</button></form><p>Data dan file hanya tersimpan di browser ini, belum dikirim ke perusahaan.</p>`);const profile=readStore(STORAGE.profile);if(profile.name){$('#applicationForm [name=name]').value=profile.name;$('#applicationForm [name=email]').value=profile.email;}}
 function showGuide(key){const guide=guideData[key];if(!guide)return;openModal(`<div class="kicker">${guide.label}</div><h2 id="modalTitle">${guide.title}</h2><div class="guide-content">${guide.body}</div><button class="button button-dark submit-button" id="finishGuide">Saya mengerti ✓</button>`);}
 function showProfileForm(){
  const profile=readStore(STORAGE.profile),isNew=!profile.name;
@@ -635,7 +635,7 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     layer.setAttribute('role', 'status');
     layer.innerHTML = '<div class="welcome-box"><div class="welcome-photo"><span></span></div><p>Selamat datang,</p><h2></h2><small>Profilmu sudah jadi. Langkah kariermu dimulai dari sini.</small><button type="button" class="button button-gold">Lihat kartu namaku</button></div>';
     paintAvatar(layer.querySelector('.welcome-photo span'), profile);
-    if (buy) layer.querySelector('button').textContent = 'Lanjut ke pembayaran';
+    if (buy) layer.querySelector('button').textContent = buy.startsWith('apply:') ? 'Lanjut melamar' : 'Lanjut ke pembayaran';
     layer.querySelector('h2').textContent = profile.name.trim(); // aman dari HTML
     document.body.appendChild(layer);
     layer.querySelector('button').focus();
@@ -647,7 +647,8 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
       layer.classList.add('leaving');
       setTimeout(() => {
         layer.remove();
-        if (buy) $(`[data-buy="${buy}"]`).click();
+        if (buy && buy.startsWith('apply:')) showApplicationForm(buy.slice(6));
+        else if (buy) $(`[data-buy="${buy}"]`).click();
       }, 400);
     };
     const onKey = event => { if (event.key === 'Escape') close(); };
@@ -681,7 +682,7 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 (() => {
   const ACCOUNTS = 'sp_accounts';
   // data yang menjadi milik satu akun
-  const KEYS = [STORAGE.profile, STORAGE.saved, 'sp_demo_plan', 'sp_skills', 'sp_interview', 'sp_checklist'];
+  const KEYS = [STORAGE.profile, STORAGE.saved, STORAGE.applications, 'sp_demo_plan', 'sp_skills', 'sp_interview', 'sp_checklist'];
   const clean = email => String(email || '').trim().toLowerCase();
   const accounts = () => { const all = readStore(ACCOUNTS); return Array.isArray(all) ? {} : all; };
   const signedIn = () => Boolean(readStore(STORAGE.profile).name);
@@ -708,7 +709,7 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const menu = document.createElement('div');
   menu.className = 'user-menu hidden';
   menu.id = 'userMenu';
-  menu.innerHTML = '<div class="user-info"><b></b><small></small></div><button type="button" data-menu="edit">Edit profil</button><button type="button" data-menu="card">Lihat kartu namaku</button><button type="button" data-menu="logout">Keluar (log out)</button>';
+  menu.innerHTML = '<div class="user-info"><b></b><small></small></div><button type="button" data-menu="edit">Edit profil</button><button type="button" data-menu="applications">Lamaran saya</button><button type="button" data-menu="card">Lihat kartu namaku</button><button type="button" data-menu="logout">Keluar (log out)</button>';
   $('.header-actions').appendChild(menu);
   const hideMenu = () => menu.classList.add('hidden');
 
@@ -726,6 +727,7 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (!item) return;
     hideMenu();
     if (item.dataset.menu === 'edit') showProfileForm();
+    if (item.dataset.menu === 'applications') window.showApplications();
     if (item.dataset.menu === 'card') $('nav a[href="#home"]').click();
     if (item.dataset.menu === 'logout') logout();
   }, true);
@@ -736,8 +738,7 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (event.target.id === 'toSignup') showProfileForm();
     if (event.target.id === 'logoutButton') logout();
     if (event.target.id === 'deleteAccount' && confirm('Hapus akun beserta paket dan datanya di browser ini?')) {
-      clearData();
-      restart('Akun sudah dihapus.');
+      window.deleteFiles().finally(() => { clearData(); restart('Akun sudah dihapus.'); });
     }
   });
 
@@ -760,7 +761,7 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const all = accounts();
     delete all[email];
     localStorage.setItem(ACCOUNTS, JSON.stringify(all));
-    KEYS.forEach(key => account[key] === null ? localStorage.removeItem(key) : localStorage.setItem(key, account[key]));
+    KEYS.forEach(key => account[key] == null ? localStorage.removeItem(key) : localStorage.setItem(key, account[key]));
     restart(`Selamat datang kembali, ${readStore(STORAGE.profile).name}!`);
   }, true);
 
@@ -772,4 +773,96 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (intro) intro.remove();
     showToast(message);
   }
+})();
+
+// ===== Lamaran: wajib punya akun, unggah CV & portofolio =====
+(() => {
+  const MAX = 5 * 1024 * 1024;
+  const isAllowed = file => file.type.startsWith('image/') || file.type === 'application/pdf';
+
+  window.addEventListener('click', event => {
+    const apply = event.target.closest('[data-apply]');
+    if (!apply || readStore(STORAGE.profile).name) return;
+    event.stopPropagation();
+    showProfileForm();
+    $('#profileForm').dataset.after = `apply:${apply.dataset.apply}`;
+    showToast('Daftar akun dulu untuk mengajukan lamaran.');
+  }, true);
+
+  // file disimpan di IndexedDB (localStorage terlalu kecil untuk file)
+  function store(mode, action) {
+    return new Promise((resolve, reject) => {
+      const open = indexedDB.open('sangpekerja', 1);
+      open.onupgradeneeded = () => open.result.createObjectStore('files');
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const db = open.result, tx = db.transaction('files', mode);
+        const request = action(tx.objectStore('files'));
+        tx.oncomplete = () => { db.close(); resolve(request.result); };
+        tx.onerror = tx.onabort = () => { db.close(); reject(tx.error); };
+      };
+    });
+  }
+  window.deleteFiles = () => Promise.all(readStore(STORAGE.applications).map(item => store('readwrite', files => files.delete(item.createdAt))));
+
+  // pratinjau file yang dipilih
+  $('#modalContent').addEventListener('change', event => {
+    const input = event.target;
+    if (!['cvFile', 'portfolioFile'].includes(input.id)) return;
+    const box = input.closest('.upload'), text = box.querySelector('.drop-text'), preview = box.querySelector('.drop-preview');
+    let file = input.files[0];
+    if (file && (file.size > MAX || !isAllowed(file))) {
+      showToast(file.size > MAX ? 'Ukuran file lebih dari 5 MB.' : 'Pakai file foto atau PDF.');
+      input.value = '';
+      file = null;
+    }
+    box.classList.toggle('filled', Boolean(file));
+    text.textContent = file ? file.name : text.dataset.empty;
+    preview.classList.toggle('hidden', !(file && file.type.startsWith('image/')));
+    if (file && file.type.startsWith('image/')) preview.src = URL.createObjectURL(file);
+  });
+
+  // berjalan setelah data lamaran disimpan oleh kode utama
+  $('#modalContent').addEventListener('submit', async event => {
+    if (event.target.id !== 'applicationForm') return;
+    const list = readStore(STORAGE.applications), last = list[list.length - 1];
+    const cv = event.target.querySelector('#cvFile').files[0];
+    const portfolio = event.target.querySelector('#portfolioFile').files[0];
+    try {
+      await store('readwrite', files => files.put({ cv, portfolio }, last.createdAt));
+      showToast('Lamaran dan file tersimpan (simulasi).');
+    } catch {
+      showToast('Lamaran tercatat, tetapi file gagal disimpan di browser ini.');
+    }
+  });
+
+  window.showApplications = async () => {
+    const list = readStore(STORAGE.applications);
+    openModal(`<div class="kicker">RIWAYAT</div><h2 id="modalTitle">Lamaran saya</h2><div id="applicationList">${list.length ? '' : '<p>Belum ada lamaran. Pilih lowongan lalu klik "Ajukan lamaran".</p>'}</div>`);
+    for (const item of [...list].reverse()) {
+      const row = document.createElement('div'), title = document.createElement('b'), date = document.createElement('small');
+      row.className = 'application-item';
+      title.textContent = item.role;
+      date.textContent = `Dikirim ${new Date(item.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`;
+      row.append(title, date);
+      $('#applicationList').appendChild(row);
+      const saved = await store('readonly', files => files.get(item.createdAt)).catch(() => null);
+      [['cv', 'Lihat CV'], ['portfolio', 'Lihat portofolio']].forEach(([key, label]) => {
+        if (!saved || !saved[key]) return;
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(saved[key]);
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = label;
+        row.appendChild(link);
+      });
+    }
+  };
+
+  // menu HP: tutup kalau mengetuk di luar menu
+  document.addEventListener('click', event => {
+    if (event.target.closest('#nav, #menuToggle') || !$('#nav').classList.contains('open')) return;
+    $('#nav').classList.remove('open');
+    $('#menuToggle').setAttribute('aria-expanded', 'false');
+  });
 })();
