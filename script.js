@@ -637,7 +637,7 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     layer.setAttribute('role', 'status');
     layer.innerHTML = '<div class="welcome-box"><div class="welcome-photo"><span></span></div><p>Selamat datang,</p><h2></h2><small>Profilmu sudah jadi. Langkah kariermu dimulai dari sini.</small><button type="button" class="button button-gold">Lihat kartu namaku</button></div>';
     paintAvatar(layer.querySelector('.welcome-photo span'), profile);
-    if (buy) layer.querySelector('button').textContent = buy.startsWith('apply:') ? 'Lanjut melamar' : 'Lanjut ke pembayaran';
+    if (buy) layer.querySelector('button').textContent = buy.startsWith('apply:') ? 'Lanjut melamar' : buy.startsWith('guide:') ? 'Buka panduan' : 'Lanjut ke pembayaran';
     layer.querySelector('h2').textContent = profile.name.trim(); // aman dari HTML
     document.body.appendChild(layer);
     layer.querySelector('button').focus();
@@ -650,6 +650,7 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
       setTimeout(() => {
         layer.remove();
         if (buy && buy.startsWith('apply:')) showApplicationForm(buy.slice(6));
+        else if (buy && buy.startsWith('guide:')) showGuide(buy.slice(6));
         else if (buy) $(`[data-buy="${buy}"]`).click();
       }, 400);
     };
@@ -918,6 +919,27 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (upgrade) $(`.plan [data-buy="${upgrade.dataset.upgrade}"]`).click();
   });
   // dijalankan setelah data tersimpan
+  $('#modalContent').addEventListener('submit', update);
+  update();
+})();
+
+// ===== Panduan pengembangan diri hanya untuk yang sudah masuk =====
+(() => {
+  const signedIn = () => Boolean(readStore(STORAGE.profile).name);
+  function update() {
+    const open = signedIn();
+    document.querySelectorAll('.guide-card button').forEach(button => {
+      button.textContent = open ? 'Buka panduan' : '🔒 Masuk untuk membuka';
+    });
+  }
+  window.addEventListener('click', event => {
+    const guide = event.target.closest('[data-guide]');
+    if (!guide || signedIn()) return;
+    event.stopPropagation();
+    showProfileForm();
+    $('#profileForm').dataset.after = `guide:${guide.dataset.guide}`;
+    showToast('Daftar atau masuk dulu untuk membuka panduan.');
+  }, true);
   $('#modalContent').addEventListener('submit', update);
   update();
 })();
