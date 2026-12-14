@@ -533,3 +533,8 @@ footer{background:linear-gradient(160deg,#0b2e25,#071a2b)}
 @keyframes glint{0%{left:-60%}55%,100%{left:140%}}
 @media(prefers-reduced-motion:reduce){.plan-gold::after{display:none}}
 .modal-close{top:18px;right:18px}
+
+/* ===== Kilatan cahaya di navbar ===== */
+.header::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,#ffe9a314 45%,#fff3c94d 50%,#ffe9a314 55%,transparent 60%) no-repeat;background-size:250% 100%;animation:header-glint 6s ease-in-out infinite}
+@keyframes header-glint{0%{background-position:160% 0}55%,100%{background-position:-60% 0}}
+@media(prefers-reduced-motion:reduce){.header::before{display:none}}
