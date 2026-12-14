@@ -78,7 +78,7 @@ nav a:hover{color:var(--gold)}
 .person small{display:block;margin-top:4px;color:var(--muted);font-size:12px;line-height:1.5}
 .progress-label{display:flex;justify-content:space-between;font-size:12px;font-weight:600}
 .progress{height:10px;margin:7px 0 14px;border-radius:99px;background:#e8efea;overflow:hidden}
-.progress span{transition:width .6s ease;display:block;width:72%;height:100%;border-radius:99px;background:var(--coral);animation:fill 1.4s .4s ease-out both}
+.progress span{transition:width .6s ease;display:block;width:0;height:100%;border-radius:99px;background:var(--coral);animation:fill 1.4s .4s ease-out both}
 .skill-tags{display:flex;flex-wrap:wrap;gap:6px}
 .skill-tags span{padding:3px 11px;border:1px solid var(--line);border-radius:99px;font-size:11px}
 .match-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;padding-top:16px;border-top:2px dashed var(--line)}
@@ -86,7 +86,7 @@ nav a:hover{color:var(--gold)}
 .match-row b{font-size:13px}
 .match-row strong{font:800 28px/1 var(--display);color:var(--green);text-align:right}
 .sticker{position:absolute;right:0;bottom:30px;margin:0;padding:10px 16px;border-radius:12px;background:var(--coral);color:var(--deep);font-size:12px;font-weight:700;transform:rotate(-4deg)}
-@keyframes fill{from{width:0}}
+
 
 .trust-strip{background:var(--white);border-bottom:1px solid var(--line)}
 .trust-strip .container{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 18px;padding-block:22px}
@@ -514,3 +514,22 @@ footer{background:linear-gradient(160deg,#0b2e25,#071a2b)}
   nav.open a:nth-child(5){transition-delay:.32s}
 }
 .modal-close{top:10px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#fff;line-height:1;box-shadow:0 2px 10px #0000001f}
+
+/* ===== Jatah lamaran ===== */
+#quotaInfo{font-weight:700;color:var(--green)}
+.quota-note{padding:10px 14px;border-radius:12px;background:#fff3d1;color:var(--deep)!important;font-weight:600}
+.modal .submit-button[data-upgrade]{text-align:center}
+
+/* ===== Kartu INDONESIA EMAS: emas + kilatan cahaya ===== */
+.pricing-section .plan.plan-gold,.pricing-section .plan.plan-gold:hover{overflow:hidden;isolation:isolate;color:#3b2700;border-color:#a87a14;background:linear-gradient(135deg,#b8871d 0%,#f3d26a 22%,#fff1b8 40%,#e6b93f 60%,#f8dc7e 80%,#b9851a 100%);box-shadow:0 24px 44px -20px #9a6b0099}
+.plan-gold::before{background:#3b2700}
+.plan-gold h3,.plan-gold .price{color:#3b2700}
+.plan-gold .price{text-shadow:0 1px 0 #fff6cf}
+.plan-gold li{border-top-color:#6b490033}
+.plan-gold li::before{color:#3b2700}
+.plan-gold .button-gold{background:#3b2700;color:#ffe9a3}
+.plan-gold .button:disabled{opacity:.85}
+.plan-gold::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:34%;z-index:2;pointer-events:none;background:linear-gradient(90deg,transparent,#ffffffcc 50%,transparent);transform:skewX(-20deg);animation:glint 3.2s ease-in-out infinite}
+@keyframes glint{0%{left:-60%}55%,100%{left:140%}}
+@media(prefers-reduced-motion:reduce){.plan-gold::after{display:none}}
+.modal-close{top:18px;right:18px}
