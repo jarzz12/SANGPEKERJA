@@ -362,90 +362,66 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   render();
 })();
 
-// ===== Latar 3D: bola titik yang menghubungkan mahasiswa, kampus, dan industri =====
+// ===== Latar 2D: garis terasering yang mengalir di seluruh beranda =====
 (() => {
   const canvas = $('#globe'), hero = $('.hero');
   const ctx = canvas.getContext('2d');
-  const SPEED = 0.00012; // kecepatan putar
-  const COUNT = 620;     // jumlah titik
-  // titik-titik tersebar rata di permukaan bola (spiral Fibonacci)
-  const dots = Array.from({ length: COUNT }, (_, i) => {
-    const y = 1 - 2 * (i + 0.5) / COUNT, r = Math.sqrt(1 - y * y), a = i * 2.39996;
-    return [Math.cos(a) * r, y, Math.sin(a) * r];
-  });
-  const unit = (lat, lon) => [Math.cos(lat) * Math.sin(lon), -Math.sin(lat), Math.cos(lat) * Math.cos(lon)];
-  const nodes = [
-    { label: 'Mahasiswa', color: '#ffc13d', p: unit(0.6, 0) },
-    { label: 'Kampus', color: '#8ec9f5', p: unit(-0.2, 2.2) },
-    { label: 'Industri', color: '#ff7a59', p: unit(-0.45, 4.3) }
-  ];
-  let width = 0, height = 0, cx = 0, cy = 0, radius = 0;
-  let tiltX = 0, tiltY = 0, aimX = 0, aimY = 0, spin = 0.4, last = 0, frame = null, visible = true;
+  const LINES = 16;      // jumlah garis
+  const SPEED = 0.00016; // kecepatan gerak
+  let width = 0, height = 0, time = 40, last = 0, frame = null, visible = true;
+  let mouseX = -999, mouseY = -999, softX = -999, softY = -999, force = 0, aim = 0;
 
   function resize() {
-    const box = hero.getBoundingClientRect(), stage = $('.badge-stage'), inner = $('.hero-inner');
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    width = box.width; height = box.height;
+    width = hero.offsetWidth; height = hero.offsetHeight;
     canvas.width = width * ratio; canvas.height = height * ratio;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    cx = inner.offsetLeft + stage.offsetLeft + stage.offsetWidth / 2;
-    cy = inner.offsetTop + stage.offsetTop + stage.offsetHeight / 2;
-    radius = Math.min(255, width * 0.52);
     draw();
   }
-  // putar titik lalu proyeksikan ke layar (perspektif)
-  function project([x, y, z]) {
-    const a = spin + tiltY, b = -0.3 + tiltX;
-    const x1 = x * Math.cos(a) + z * Math.sin(a), z1 = z * Math.cos(a) - x * Math.sin(a);
-    const y2 = y * Math.cos(b) - z1 * Math.sin(b), z2 = y * Math.sin(b) + z1 * Math.cos(b);
-    const scale = 3.2 / (3.2 - z2);
-    return { x: cx + x1 * radius * scale, y: cy + y2 * radius * scale, depth: (z2 + 1) / 2, scale };
+  // gabungan beberapa gelombang dengan irama berbeda, supaya polanya tidak terlihat berulang
+  function lineY(x, i) {
+    const u = x / 1000, base = height * (-0.05 + 1.15 * i / (LINES - 1));
+    let y = base
+      + Math.sin(u * 3.1 + time * 1.00 + i * 0.37) * 34
+      + Math.sin(u * 5.7 - time * 0.618 + i * 0.71) * 17
+      + Math.sin(u * 1.3 + time * 0.414 - i * 0.23) * 46;
+    // garis melengkung lembut di sekitar mouse
+    const dx = x - softX, dy = y - softY;
+    y += force * Math.exp(-(dx * dx) / 26000 - (dy * dy) / 12000) * (dy < 0 ? -30 : 30);
+    return y;
   }
   function draw() {
     ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = '#c9e86b';
-    for (const dot of dots) {
-      const q = project(dot);
-      ctx.globalAlpha = 0.08 + q.depth * q.depth * 0.55;
-      ctx.beginPath(); ctx.arc(q.x, q.y, 1.5 * q.scale, 0, 7); ctx.fill();
-    }
-    // garis lengkung antar titik utama
-    nodes.forEach((node, i) => {
-      const next = nodes[(i + 1) % nodes.length];
-      ctx.strokeStyle = node.color; ctx.lineWidth = 1.2;
-      let previous = null;
-      for (let step = 0; step <= 40; step++) {
-        const t = step / 40;
-        const mix = node.p.map((v, k) => v * (1 - t) + next.p[k] * t);
-        const length = Math.hypot(...mix), lift = 1 + Math.sin(Math.PI * t) * 0.18;
-        const q = project(mix.map(v => v / length * lift));
-        if (previous) {
-          ctx.globalAlpha = 0.1 + q.depth * 0.45;
-          ctx.beginPath(); ctx.moveTo(previous.x, previous.y); ctx.lineTo(q.x, q.y); ctx.stroke();
-        }
-        previous = q;
+    for (let i = 0; i < LINES; i++) {
+      const points = [];
+      for (let x = -20; x <= width + 20; x += 14) points.push([x, lineY(x, i)]);
+      const trace = () => {
+        ctx.beginPath();
+        points.forEach(([x, y], n) => n ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+      };
+      // setiap beberapa garis diberi bidang tipis, seperti petak terasering
+      if (i % 4 === 2) {
+        trace();
+        ctx.lineTo(width + 20, height + 20); ctx.lineTo(-20, height + 20);
+        ctx.fillStyle = 'rgba(3, 32, 24, 0.17)';
+        ctx.fill();
       }
-    });
-    ctx.font = "600 12px 'Plus Jakarta Sans', sans-serif";
-    for (const node of nodes) {
-      const q = project(node.p);
-      ctx.globalAlpha = 0.25 + q.depth * 0.75;
-      ctx.fillStyle = node.color;
-      ctx.beginPath(); ctx.arc(q.x, q.y, 6 * q.scale, 0, 7); ctx.fill();
-      ctx.fillStyle = '#fff';
-      const textWidth = ctx.measureText(node.label).width;
-      ctx.fillText(node.label, q.x + 12 + textWidth > width - 8 ? q.x - 12 - textWidth : q.x + 12, q.y + 4);
+      trace();
+      const gold = i % 5 === 3;
+      ctx.strokeStyle = gold ? 'rgba(255, 201, 90, 0.42)' : 'rgba(201, 232, 190, 0.18)';
+      ctx.lineWidth = gold ? 1.6 : 1;
+      ctx.stroke();
     }
-    ctx.globalAlpha = 1;
   }
   function loop(now) {
     const dt = Math.min(now - last, 40); last = now;
-    spin += dt * SPEED;
-    tiltX += (aimX - tiltX) * 0.04; tiltY += (aimY - tiltY) * 0.04;
+    time += dt * SPEED;
+    softX += (mouseX - softX) * 0.06; softY += (mouseY - softY) * 0.06;
+    force += (aim - force) * 0.04;
     draw();
     frame = requestAnimationFrame(loop);
   }
-  // berhenti saat tidak terlihat atau animasi dimatikan, supaya hemat baterai
+  // berhenti saat tidak terlihat atau animasi dimatikan
   function toggle() {
     const run = visible && !reduceMotion.matches;
     if (run && !frame) { last = performance.now(); frame = requestAnimationFrame(loop); }
@@ -453,10 +429,12 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   }
   hero.addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return;
-    aimY = (e.clientX / window.innerWidth - 0.5) * 0.5;
-    aimX = (e.clientY / window.innerHeight - 0.5) * 0.3;
+    const box = hero.getBoundingClientRect();
+    mouseX = e.clientX - box.left; mouseY = e.clientY - box.top;
+    if (!aim) { softX = mouseX; softY = mouseY; }
+    aim = 1;
   });
-  hero.addEventListener('pointerleave', () => { aimX = aimY = 0; });
+  hero.addEventListener('pointerleave', () => { aim = 0; });
   new ResizeObserver(resize).observe(hero);
   new IntersectionObserver(entries => { visible = entries[0].isIntersecting; toggle(); }).observe(hero);
   reduceMotion.addEventListener('change', toggle);
@@ -883,7 +861,7 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     ? `${planName()}: bisa melamar ke semua perusahaan.`
     : `${planName()}: sisa ${Math.max(0, limit() - applied().size)} dari ${limit()} lamaran.`;
 
-  const update = () => { $('#quotaInfo').textContent = signedIn() ? quotaText() : ''; };
+  const update = () => { const info = $('#quotaInfo'); if (info) info.textContent = signedIn() ? quotaText() : ''; };
 
   function showLimit() {
     openModal(`<div class="kicker">JATAH LAMARAN HABIS</div><h2 id="modalTitle">Kamu sudah melamar ke ${applied().size} perusahaan.</h2><p>${planName()} hanya bisa melamar ke ${limit()} perusahaan. Pilih paket untuk melanjutkan.</p>${plan() === 'maju' ? '' : '<button type="button" class="button button-outline submit-button" data-upgrade="maju">AYO MAJU, Rp50.000 (5 perusahaan)</button>'}<button type="button" class="button button-dark submit-button" data-upgrade="emas">INDONESIA EMAS, Rp95.000 (semua)</button>`);
@@ -942,4 +920,17 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   }, true);
   $('#modalContent').addEventListener('submit', update);
   update();
+})();
+
+// ===== Name tag tamu: semua data diganti tanda tanya =====
+(() => {
+  if (readStore(STORAGE.profile).name) return;
+  const text = {
+    cardTitle: 'Kartu Siap Kerja', cardStatus: 'Belum masuk', cardInitial: '?', cardName: '???',
+    cardInfo: 'Daftar untuk mengisi datamu', cardPercent: '?', cardJob: '???', cardMatch: '?',
+    cardSticker: 'Daftar untuk lihat posisi yang cocok', cardEdit: 'Daftar untuk isi datamu'
+  };
+  Object.entries(text).forEach(([id, value]) => { $('#' + id).textContent = value; });
+  $('#cardSkills').innerHTML = '<span>?</span><span>?</span><span>?</span>';
+  $('#cardBar').style.width = '0';
 })();
