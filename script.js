@@ -180,6 +180,7 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   function showScore(done) {
     const score = Math.round(done.length / boxes.length * 100) + '%';
     $('#checkScore').textContent = score;
+    if (!readStore(STORAGE.profile).name) return; // tamu: kartu tetap tanda tanya
     $('#cardPercent').textContent = score;
     $('#cardBar').style.width = score;
   }
@@ -196,6 +197,7 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     $('#cardInfo').textContent = `${profile.status}, minat ${profile.interest}`;
     $('#cardJob').textContent = matches[0] ? matches[0].role : 'Belum ada lowongan';
     $('#cardMatch').textContent = '';
+    $('#cardSkills').innerHTML = '<span>Keahlian belum dinilai</span>';
     $('#cardSticker').textContent = `${matches.length} lowongan di bidang ${profile.interest}`;
     $('#cardEdit').textContent = 'Ubah profil';
     showScore(boxes.filter(box => box.checked));
@@ -282,7 +284,7 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   // name tag ikut menampilkan hasil fitur Pro
   function renderCard() {
     const plan = activePlan();
-    $('#cardStatus').textContent = plan ? `Pro ${plan.name}` : 'Terbuka untuk peluang';
+    $('#cardStatus').textContent = plan ? `Pro ${plan.name}` : signedIn() ? 'Terbuka untuk peluang' : 'Belum masuk';
     if (!plan || !hasSkills()) return;
     $('#cardSkills').innerHTML = topSkills().map(([key]) => `<span>${SKILLS[key]}</span>`).join('');
     if (plan.tools.includes('match')) {
@@ -865,4 +867,57 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     $('#nav').classList.remove('open');
     $('#menuToggle').setAttribute('aria-expanded', 'false');
   });
+})();
+
+// ===== Jatah melamar: gratis 2, AYO MAJU 5, INDONESIA EMAS semua perusahaan =====
+(() => {
+  const LIMITS = { maju: 5, emas: Infinity };
+  const signedIn = () => Boolean(readStore(STORAGE.profile).name);
+  const plan = () => readStore('sp_demo_plan');
+  const limit = () => LIMITS[plan()] || 2;
+  // lamaran ke lowongan yang sama hanya dihitung sekali
+  const applied = () => new Set(readStore(STORAGE.applications).map(item => item.role));
+  const planName = () => ({ maju: 'Paket AYO MAJU', emas: 'Paket INDONESIA EMAS' })[plan()] || 'Akun gratis';
+  const quotaText = () => limit() === Infinity
+    ? `${planName()}: bisa melamar ke semua perusahaan.`
+    : `${planName()}: sisa ${Math.max(0, limit() - applied().size)} dari ${limit()} lamaran.`;
+
+  const update = () => { $('#quotaInfo').textContent = signedIn() ? quotaText() : ''; };
+
+  function showLimit() {
+    openModal(`<div class="kicker">JATAH LAMARAN HABIS</div><h2 id="modalTitle">Kamu sudah melamar ke ${applied().size} perusahaan.</h2><p>${planName()} hanya bisa melamar ke ${limit()} perusahaan. Pilih paket untuk melanjutkan.</p>${plan() === 'maju' ? '' : '<button type="button" class="button button-outline submit-button" data-upgrade="maju">AYO MAJU, Rp50.000 (5 perusahaan)</button>'}<button type="button" class="button button-dark submit-button" data-upgrade="emas">INDONESIA EMAS, Rp95.000 (semua)</button>`);
+  }
+
+  // mengembalikan true kalau lamaran ke lowongan ini tidak boleh
+  function blocked(id) {
+    const job = jobs.find(item => item.id === Number(id));
+    if (!job) return false;
+    if (applied().has(job.role)) { showToast('Kamu sudah melamar ke perusahaan ini.'); return true; }
+    if (applied().size >= limit()) { showLimit(); return true; }
+    return false;
+  }
+
+  window.addEventListener('click', event => {
+    const apply = event.target.closest('[data-apply]');
+    if (!apply || !signedIn() || !blocked(apply.dataset.apply)) return;
+    event.stopPropagation();
+  }, true);
+  // setelah daftar lalu "Lanjut melamar" juga diperiksa
+  const openForm = showApplicationForm;
+  showApplicationForm = id => {
+    if (blocked(id)) return;
+    openForm(id);
+    const note = document.createElement('p');
+    note.className = 'quota-note';
+    note.textContent = quotaText();
+    $('#applicationForm').before(note);
+  };
+
+  $('#modalContent').addEventListener('click', event => {
+    const upgrade = event.target.closest('[data-upgrade]');
+    if (upgrade) $(`.plan [data-buy="${upgrade.dataset.upgrade}"]`).click();
+  });
+  // dijalankan setelah data tersimpan
+  $('#modalContent').addEventListener('submit', update);
+  update();
 })();
