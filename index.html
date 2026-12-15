@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8"><meta name="color-scheme" content="only light"><meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="SangPekerja membantu mahasiswa menemukan peluang kerja dan mempersiapkan karier.">
   <title>SangPekerja — Career starts here</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,7 +20,7 @@
       <svg viewBox="0 0 44 44" role="img" aria-label="Logo SangPekerja"><rect width="44" height="44" rx="13" fill="#173d35"/><path d="M9 32V12h6l7 9 7-9h6v20h-6V21l-7 9-7-9v11z" fill="#e8f0d8"/><circle cx="34" cy="9" r="3" fill="#c7dd75"/></svg>
       <span>sang<span>pekerja</span><small>CAREER STARTS HERE</small></span>
     </a>
-    <button class="menu-toggle" id="menuToggle" aria-label="Buka menu" aria-expanded="false" aria-controls="nav">☰</button>
+    <button class="menu-toggle" id="menuToggle" aria-label="Buka menu" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
     <nav id="nav"><a href="#home">Beranda</a><a href="#jobs">Cari pekerjaan</a><a href="#belajar">Pengembangan diri</a><a href="#paket">Paket Pro</a><a href="#tentang">Tentang kami</a></nav>
     <div class="header-actions"><button class="text-button" id="savedButton">Tersimpan <b id="savedCount">0</b></button><button class="button button-dark button-small" id="profileButton">Mulai sekarang</button></div>
   </header>
@@ -30,8 +30,8 @@
       <canvas id="globe" aria-hidden="true"></canvas>
       <div class="container hero-inner">
         <div class="hero-copy">
-          <h1>Mulai dari potensimu untuk melangkah lebih jauh.</h1>
-          <p>Temukan peluang kerja serta kenali kemampuanmu, dan persiapkan langkah berikutnya bersama ekosistem yang menghubungkan mahasiswa dengan dunia industri.</p>
+          <h1>Mulai dari potensimu. Melangkah lebih jauh.</h1>
+          <p>Temukan peluang kerja, kenali kemampuanmu, dan persiapkan langkah berikutnya bersama ekosistem yang menghubungkan mahasiswa dengan dunia industri.</p>
           <div class="hero-actions"><a class="button button-gold" href="#jobs">Temukan peluang</a><a class="button button-ghost" href="#belajar">Kenali kemampuanmu</a></div>
           <div class="hero-note"><div class="mini-avatars" aria-hidden="true"><span>F</span><span>A</span><span>M</span></div><div><b>Langkah kecil, peluang besar.</b><small>Bangun kesiapan karier sejak masih kuliah.</small></div></div>
         </div>
@@ -40,15 +40,15 @@
             <div class="lanyard" aria-hidden="true"></div>
             <div class="clip" aria-hidden="true"></div>
             <div class="id-card">
-              <div class="id-head"><span id="cardTitle">Contoh kartu</span><span class="status" id="cardStatus">Terbuka untuk peluang</span></div>
-              <div class="person"><div class="avatar" id="cardInitial" aria-hidden="true">AR</div><div><b id="cardName">Aditya Rahman</b><small id="cardInfo">Mahasiswa Manajemen, semester 6</small></div></div>
-              <div class="progress-label"><span>Kesiapan karier</span><b id="cardPercent">72%</b></div><div class="progress"><span id="cardBar"></span></div>
-              <div class="skill-tags" id="cardSkills"><span>Communication</span><span>Excel</span><span>Teamwork</span></div>
-              <div class="match-row"><div><small>Rekomendasi untukmu</small><b id="cardJob">Junior Business Analyst</b></div><strong id="cardMatch">92%<small>cocok</small></strong></div>
+              <div class="id-head"><span id="cardTitle">Kartu Siap Kerja</span><span class="status" id="cardStatus">Belum masuk</span></div>
+              <div class="person"><div class="avatar" id="cardInitial" aria-hidden="true">?</div><div><b id="cardName">???</b><small id="cardInfo">Daftar untuk mengisi datamu</small></div></div>
+              <div class="progress-label"><span>Kesiapan karier</span><b id="cardPercent">?</b></div><div class="progress"><span id="cardBar"></span></div>
+              <div class="skill-tags" id="cardSkills"><span>?</span><span>?</span><span>?</span></div>
+              <div class="match-row"><div><small>Rekomendasi untukmu</small><b id="cardJob">???</b></div><strong id="cardMatch">?</strong></div>
             </div>
           </div>
-          <button type="button" class="card-edit" id="cardEdit">Ganti dengan namamu</button>
-          <p class="sticker" id="cardSticker">3 posisi cocok dengan profilmu</p>
+          <button type="button" class="card-edit" id="cardEdit">Daftar untuk isi datamu</button>
+          <p class="sticker" id="cardSticker">Daftar untuk lihat posisi yang cocok</p>
         </div>
       </div>
     </section>
@@ -66,7 +66,7 @@
     </section>
 
     <section class="learning-section" id="belajar"><div class="container">
-      <div class="learning-intro"><div><h2>Kamu belum siap melamar? Mulai dari sini aja.</h2><p>Dunia kerja bukan hanya soal gelar. Bangun keterampilan yang relevan melalui panduan singkat dan materi yang bisa kamu pelajari sesuai ritmemu.</p><a class="button button-pale" href="#guides">Jelajahi panduan</a></div><div class="checklist"><h3>Cek kesiapanmu</h3><p>Centang yang sudah kamu punya. Angkanya ikut berubah di kartu namamu.</p><ul id="checkList"><li><label><input type="checkbox" value="cv"><span>CV satu halaman sudah siap</span></label><button type="button" data-guide="cv">Panduan</button></li><li><label><input type="checkbox" value="intro"><span>Bisa memperkenalkan diri dalam 60 detik</span></label><button type="button" data-guide="communication">Panduan</button></li><li><label><input type="checkbox" value="interview"><span>Sudah latihan menjawab pertanyaan interview</span></label><button type="button" data-guide="interview">Panduan</button></li><li><label><input type="checkbox" value="portfolio"><span>Punya contoh karya atau proyek kuliah</span></label></li><li><label><input type="checkbox" value="apply"><span>Sudah memilih lowongan yang mau dilamar</span></label></li></ul><div class="check-score"><strong id="checkScore">0%</strong><a href="#home">Lihat kartu namamu</a></div></div></div>
+      <div class="learning-intro"><div><h2>Belum siap melamar? Mulai dari sini.</h2><p>Dunia kerja bukan hanya soal gelar. Bangun keterampilan yang relevan melalui panduan singkat dan materi yang bisa kamu pelajari sesuai ritmemu.</p><a class="button button-pale" href="#guides">Jelajahi panduan</a></div><div class="checklist"><h3>Cek kesiapanmu</h3><p>Centang yang sudah kamu punya. Angkanya ikut berubah di kartu namamu.</p><ul id="checkList"><li><label><input type="checkbox" value="cv"><span>CV satu halaman sudah siap</span></label><button type="button" data-guide="cv">Panduan</button></li><li><label><input type="checkbox" value="intro"><span>Bisa memperkenalkan diri dalam 60 detik</span></label><button type="button" data-guide="communication">Panduan</button></li><li><label><input type="checkbox" value="interview"><span>Sudah latihan menjawab pertanyaan interview</span></label><button type="button" data-guide="interview">Panduan</button></li><li><label><input type="checkbox" value="portfolio"><span>Punya contoh karya atau proyek kuliah</span></label></li><li><label><input type="checkbox" value="apply"><span>Sudah memilih lowongan yang mau dilamar</span></label></li></ul><div class="check-score"><strong id="checkScore">0%</strong><a href="#home">Lihat kartu namamu</a></div></div></div>
       <div class="guide-grid" id="guides">
         <article class="guide-card"><div class="guide-meta"><b>✳</b><span>Career basics</span></div><h3>CV yang bercerita</h3><p>Susun CV yang jelas dan menonjolkan pengalamanmu meski belum pernah bekerja.</p><button data-guide="cv">Buka panduan</button></article>
         <article class="guide-card"><div class="guide-meta"><b>⌁</b><span>Soft skills</span></div><h3>Komunikasi profesional</h3><p>Latih cara memperkenalkan diri, menyampaikan ide, dan berkomunikasi di lingkungan kerja.</p><button data-guide="communication">Buka panduan</button></article>
@@ -77,10 +77,10 @@
     <section class="pricing-section" id="paket"><div class="container">
       <div class="section-heading"><h2>Pilih paket untuk melangkah lebih siap.</h2><p>Aktifkan paket untuk membuka fitur persiapan karier. Ini simulasi prototipe, jadi tidak ada pembayaran sungguhan.</p></div>
       <div class="plan-grid">
-        <article class="plan" data-plan="maju"><h3>Paket AYO MAJU</h3><p class="price">Rp50.000</p><p>Untuk mahasiswa yang ingin menyiapkan diri dan mengenali kemampuannya.</p><ul><li>Career Preparation (latihan interview)</li><li>Skill Assessment</li></ul><button class="button button-outline" data-buy="maju">Pilih AYO MAJU</button></article>
-        <article class="plan plan-gold" data-plan="emas"><h3>Paket INDONESIA EMAS</h3><p class="price">Rp95.000</p><p>Akses penuh ke seluruh fitur utama SangPekerja.</p><ul><li>Job Opportunities</li><li>Skill Development</li><li>Career Preparation</li><li>Skill Assessment</li><li>Skill-to-Job Matching System</li></ul><button class="button button-gold" data-buy="emas">Pilih INDONESIA EMAS</button></article>
+        <article class="plan plan-silver" data-plan="maju"><h3>Paket AYO MAJU</h3><p class="price">Rp50.000</p><p>Untuk mahasiswa yang ingin menyiapkan diri dan mengenali kemampuannya.</p><ul><li><b>Melamar ke 5 perusahaan</b></li><li>Career Preparation (latihan interview)</li><li>Skill Assessment</li></ul><button class="button button-outline" data-buy="maju">Pilih AYO MAJU</button></article>
+        <article class="plan plan-gold" data-plan="emas"><h3>Paket INDONESIA EMAS</h3><p class="price">Rp95.000</p><p>Akses penuh ke seluruh fitur utama SangPekerja.</p><ul><li><b>Melamar ke semua perusahaan</b></li><li>Job Opportunities</li><li>Skill Development</li><li>Career Preparation</li><li>Skill Assessment</li><li>Skill-to-Job Matching System</li></ul><button class="button button-gold" data-buy="emas">Pilih INDONESIA EMAS</button></article>
       </div>
-      <div class="pro-space"><div class="pro-head"><h3>Ruang Pro</h3><p id="planStatus"></p><button type="button" id="cancelPlan" class="hidden">Reset paket (demo)</button></div>
+      <div class="pro-space"><div class="pro-head"><h3>Ruang Pro</h3><p id="planStatus"></p><p id="quotaInfo"></p><button type="button" id="cancelPlan" class="hidden">Reset paket (demo)</button></div>
         <div class="tool-grid">
           <button type="button" class="tool" data-tool="assess"><b>Skill Assessment</b><span>Nilai 8 keterampilanmu dan lihat kekuatan utamamu.</span><em></em></button>
           <button type="button" class="tool" data-tool="interview"><b>Latihan Interview</b><span>Tulis dan simpan jawabanmu dengan pola STAR.</span><em></em></button>
@@ -92,7 +92,7 @@
     <section class="about-section container" id="tentang"><div class="section-heading"><div><h2>Satu ruang. Tiga langkah awal.</h2></div><p>SANGPEKERJA mempertemukan kebutuhan mahasiswa, perguruan tinggi, dan perusahaan dalam proses yang lebih terarah.</p></div>
       <div class="steps-grid"><article><span>01</span><b>◎</b><h3>Kenali dirimu</h3><p>Lengkapi profil dan petakan keterampilan yang sudah kamu miliki.</p></article><article><span>02</span><b>↗</b><h3>Siapkan langkah</h3><p>Pelajari panduan, tingkatkan kemampuan, dan temukan peluang relevan.</p></article><article><span>03</span><b>✳</b><h3>Ambil kesempatan</h3><p>Kirim lamaran dan bangun koneksi dengan perusahaan yang sesuai.</p></article></div>
     </section>
-    <section class="faq-section container"><h2>Pertanyaan yang sering muncul</h2><div class="faq-list"><details name="faq"><summary>Apakah SangPekerja gratis?</summary><p>Lowongan, panduan, dan cek kesiapan bisa dipakai gratis. Skill Assessment dan latihan interview memerlukan paket, sedangkan Skill-to-Job Matching ada di Paket INDONESIA EMAS.</p></details><details name="faq"><summary>Apakah lowongannya asli?</summary><p>Belum. Website ini masih prototipe, jadi lowongan yang tampil adalah data contoh.</p></details><details name="faq"><summary>Apakah pembayarannya sungguhan?</summary><p>Tidak. Pemesanan paket hanya simulasi dan tidak ada uang yang ditagih.</p></details><details name="faq"><summary>Data saya disimpan di mana?</summary><p>Profil, centangan, dan jawaban latihan disimpan di browser yang kamu pakai. Belum dikirim ke server mana pun.</p></details></div></section>
+    <section class="faq-section container"><h2>Pertanyaan yang sering muncul</h2><div class="faq-list"><details name="faq"><summary>Apakah SangPekerja gratis?</summary><p>Melihat lowongan gratis tanpa akun. Panduan bisa dibuka setelah kamu daftar atau masuk, tetap gratis. Akun gratis bisa melamar ke 2 perusahaan, Paket AYO MAJU ke 5 perusahaan, dan INDONESIA EMAS ke semua perusahaan. Skill Assessment dan latihan interview memerlukan paket, sedangkan Skill-to-Job Matching ada di Paket INDONESIA EMAS.</p></details><details name="faq"><summary>Apakah lowongannya asli?</summary><p>Belum. Website ini masih prototipe, jadi lowongan yang tampil adalah data contoh.</p></details><details name="faq"><summary>Apakah pembayarannya sungguhan?</summary><p>Tidak. Pemesanan paket hanya simulasi dan tidak ada uang yang ditagih.</p></details><details name="faq"><summary>Data saya disimpan di mana?</summary><p>Profil, centangan, dan jawaban latihan disimpan di browser yang kamu pakai. Belum dikirim ke server mana pun.</p></details></div></section>
     <section class="partner-section"><div class="container partner-inner"><div><h2>Temukan talenta. Buka lebih banyak jalan.</h2></div><div><p>Perusahaan dan perguruan tinggi dapat menjadi bagian dari ekosistem SANGPEKERJA.</p><button class="button button-dark" id="partnerButton">Jajaki kerja sama</button></div></div></section>
   </main>
   <footer><div class="container footer-main"><a class="brand footer-brand" href="#home"><svg viewBox="0 0 44 44"><rect width="44" height="44" rx="13" fill="#e8f0d8"/><path d="M9 32V12h6l7 9 7-9h6v20h-6V21l-7 9-7-9v11z" fill="#173d35"/></svg><span>sang<span>pekerja</span><small>CAREER STARTS HERE</small></span></a><p>Temukan potensi. Persiapkan diri.<br>Temui peluang berikutnya.</p><a href="#home">Kembali ke atas</a></div><div class="container footer-bottom"><span>© 2026 SANGPEKERJA — Prototype website.</span><span>Dibangun untuk langkah karier yang lebih siap.</span></div></footer>
