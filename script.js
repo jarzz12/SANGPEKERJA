@@ -682,6 +682,12 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     restart('Kamu sudah keluar. Sampai jumpa!');
   }
 
+  // tanya dulu sebelum keluar
+  function askLogout() {
+    openModal(`<div class="kicker">KELUAR AKUN</div><h2 id="modalTitle">Yakin mau log out dari akun ini?</h2><p>Datamu tetap tersimpan. Kamu bisa masuk lagi dengan email yang sama.</p><div class="confirm-actions"><button type="button" class="button button-outline" id="logoutNo">Tidak</button><button type="button" class="button button-dark" id="logoutYes">Iya</button></div>`);
+    $('#logoutNo').focus();
+  }
+
   function showLogin() {
     openModal(`<div class="kicker">MASUK AKUN</div><h2 id="modalTitle">Selamat datang kembali.</h2><p>Masukkan email yang dipakai saat daftar. Ini login demo tanpa kata sandi.</p><form id="loginForm"><label class="field"><span>Email</span><input name="email" type="email" required></label><button class="button button-dark submit-button">Masuk</button></form><button type="button" class="switch-button" id="toSignup">Belum punya akun? Daftar</button>`);
   }
@@ -710,14 +716,16 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (item.dataset.menu === 'edit') showProfileForm();
     if (item.dataset.menu === 'applications') window.showApplications();
     if (item.dataset.menu === 'card') $('nav a[href="#home"]').click();
-    if (item.dataset.menu === 'logout') logout();
+    if (item.dataset.menu === 'logout') askLogout();
   }, true);
   window.addEventListener('keydown', event => { if (event.key === 'Escape') hideMenu(); });
 
   $('#modalContent').addEventListener('click', event => {
     if (event.target.id === 'toLogin') showLogin();
     if (event.target.id === 'toSignup') showProfileForm();
-    if (event.target.id === 'logoutButton') logout();
+    if (event.target.id === 'logoutButton') askLogout();
+    if (event.target.id === 'logoutYes') logout();
+    if (event.target.id === 'logoutNo') closeModal();
     if (event.target.id === 'deleteAccount' && confirm('Hapus akun beserta paket dan datanya di browser ini?')) {
       window.deleteFiles().finally(() => { clearData(); restart('Akun sudah dihapus.'); });
     }
