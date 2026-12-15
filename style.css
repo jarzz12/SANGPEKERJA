@@ -538,3 +538,21 @@ footer{background:linear-gradient(160deg,#0b2e25,#071a2b)}
 .header::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,#ffe9a314 45%,#fff3c94d 50%,#ffe9a314 55%,transparent 60%) no-repeat;background-size:250% 100%;animation:header-glint 6s ease-in-out infinite}
 @keyframes header-glint{0%{background-position:160% 0}55%,100%{background-position:-60% 0}}
 @media(prefers-reduced-motion:reduce){.header::before{display:none}}
+
+/* ===== Kartu AYO MAJU: perak + kilatan cahaya ===== */
+.pricing-section .plan.plan-silver,.pricing-section .plan.plan-silver:hover{overflow:hidden;isolation:isolate;color:#1f2933;border-color:#7b8693;background:linear-gradient(135deg,#8f99a6 0%,#c5ccd5 20%,#f3f5f7 40%,#aeb7c2 60%,#d3d9df 80%,#8b95a2 100%);box-shadow:0 24px 44px -20px #4a556699}
+.plan-silver::before{background:#1f2933}
+.plan-silver h3,.plan-silver .price{color:#1f2933}
+.plan-silver .price{text-shadow:0 1px 0 #ffffffb3}
+.plan-silver p{color:#2c3744}
+.plan-silver li{border-top-color:#1f293333}
+.plan-silver li::before{color:#1f2933}
+.plan-silver .button-outline{background:#1f2933;border-color:#1f2933;color:#e8ecf0}
+.plan-silver .button-outline:hover{background:#111820}
+.plan-silver .button:disabled{opacity:.85}
+.plan-silver::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:34%;z-index:2;pointer-events:none;background:linear-gradient(90deg,transparent,#ffffffd9 50%,transparent);transform:skewX(-20deg);animation:glint 3.2s 1.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.plan-silver::after{display:none}}
+
+/* ===== Konfirmasi keluar ===== */
+.confirm-actions{display:flex;gap:12px;margin-top:20px}
+.confirm-actions .button{flex:1}
