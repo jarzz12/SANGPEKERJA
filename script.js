@@ -154,7 +154,7 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     history.pushState(null, '', hash);
 
     const start = window.scrollY;
-    const header = $('.header').offsetHeight;
+    const header = $('.header').offsetHeight + 24; // pill melayang, beri jarak
     const max = document.documentElement.scrollHeight - window.innerHeight;
     const end = hash === '#home' ? 0 :
       Math.max(0, Math.min(max, section.getBoundingClientRect().top + start - header));
@@ -941,4 +941,71 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   Object.entries(text).forEach(([id, value]) => { $('#' + id).textContent = value; });
   $('#cardSkills').innerHTML = '<span>?</span><span>?</span><span>?</span>';
   $('#cardBar').style.width = '0';
+})();
+
+// Kartu AYO MAJU berwarna perak, tetap jalan walau index.html belum diperbarui
+document.querySelector('.plan[data-plan="maju"]')?.classList.add('plan-silver');
+
+// ===== Navbar: pill melayang (laptop) dan bar bawah beranimasi (HP) =====
+(() => {
+  const header = $('.header'), nav = $('#nav'), brand = $('.header .brand');
+  const desktop = window.matchMedia('(min-width: 1001px)');
+  const ICON = {
+    '#home': '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    '#jobs': '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
+    '#belajar': '<path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>',
+    '#paket': '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+    '#tentang': '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'
+  };
+  const SHORT = { '#home': 'Beranda', '#jobs': 'Lowongan', '#belajar': 'Belajar', '#paket': 'Paket', '#tentang': 'Tentang' };
+
+  // ikon dan label pendek dipakai bar bawah di HP, di laptop hanya teks
+  nav.querySelectorAll('a').forEach(link => {
+    const key = link.getAttribute('href');
+    if (!ICON[key] || link.querySelector('svg')) return;
+    const text = link.textContent.trim();
+    link.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[key]}</svg><span class="full">${text}</span><span class="short">${SHORT[key]}</span>`;
+  });
+
+  // penanda bergeser ke menu yang aktif (bar bawah)
+  function placeIndicator() {
+    const active = nav.querySelector('a.active') || nav.querySelector('a');
+    if (!active) return;
+    nav.style.setProperty('--ind-x', `${active.offsetLeft}px`);
+    nav.style.setProperty('--ind-w', `${active.offsetWidth}px`);
+  }
+  new MutationObserver(placeIndicator).observe(nav, { attributes: true, attributeFilter: ['class'], subtree: true });
+  window.addEventListener('resize', placeIndicator);
+  window.addEventListener('load', placeIndicator);
+  if (document.fonts) document.fonts.ready.then(placeIndicator);
+  placeIndicator();
+
+  // laptop: mengecil jadi logo saat scroll, klik logo untuk membuka lagi
+  let expandedAt = 0;
+  const collapse = () => { header.classList.remove('expanded'); brand.setAttribute('aria-expanded', 'false'); };
+  function onScroll() {
+    if (!desktop.matches) { header.classList.remove('mini', 'expanded'); return; }
+    const y = window.scrollY;
+    if (y > 140) header.classList.add('mini');
+    else if (y < 60) { header.classList.remove('mini'); collapse(); }
+    if (header.classList.contains('expanded') && Math.abs(y - expandedAt) > 90) collapse();
+    brand.setAttribute('aria-label', header.classList.contains('mini') ? 'Buka menu navigasi' : 'SangPekerja beranda');
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  desktop.addEventListener('change', onScroll);
+  onScroll();
+
+  // sebelum handler scroll halus: logo yang mengecil membuka menu, bukan ke beranda
+  window.addEventListener('click', event => {
+    if (!desktop.matches) return;
+    if (event.target.closest('.header .brand') && header.classList.contains('mini')) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (header.classList.contains('expanded')) collapse();
+      else { header.classList.add('expanded'); brand.setAttribute('aria-expanded', 'true'); expandedAt = window.scrollY; }
+      return;
+    }
+    if (header.classList.contains('expanded') && (event.target.closest('nav a') || !event.target.closest('.header'))) collapse();
+  }, true);
+  window.addEventListener('keydown', event => { if (event.key === 'Escape') collapse(); });
 })();
